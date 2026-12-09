@@ -265,7 +265,9 @@ const BEP=['seven','a pupil','my friend','at school','happy','tall','from Russia
 function genBe(lv){
   const s=pick(BE),f=s[1],p=pick(BEP);const r=Math.random();let q,ans,pool;
   if(r<.55){q=s[0]+' ___ '+p+'.';ans=f;pool=['am','is','are']}
-  else if(r<.8){q=s[0]+' ___ not '+p+'.';ans=f==='is'?'isn\'t':f==='are'?'aren\'t':'am not';pool=['isn\'t','aren\'t','am not',f]}
+  // баг: в шаблоне было жёсткое "not" + ответ-контракция (isn't) → "he isn't not happy" (двойное отрицание).
+  // Убрали "not" из шаблона: отрицание уже в ответе. Пул — только отрицательные формы, чтобы задача была однозначной.
+  else if(r<.8){q=s[0]+' ___ '+p+'.';ans=f==='is'?'isn\'t':f==='are'?'aren\'t':'am not';pool=['isn\'t','aren\'t','am not']}
   else{q='___ '+s[0]+' '+p+'?';ans=cap(f);pool=['Am','Is','Are']}
   return mkG('be',q,ans,pool,lv);
 }
@@ -274,7 +276,9 @@ const HGO=['a sister','a red bike','two dogs','a cat','a ball','a big garden','a
 function genHavegot(lv){
   const s=pick(HGS),h=s[1],o=pick(HGO);const r=Math.random();let q,ans,pool;
   if(r<.5){q=s[0]+' ___ got '+o+'.';ans=h;pool=['have','has','had']}
-  else if(r<.75){q=s[0]+' ___ not got '+o+'.';ans=h==='have'?'haven\'t':'hasn\'t';pool=['haven\'t','hasn\'t','have','has']}
+  // баг: жёсткое "not" + ответ haven't/hasn't → "he hasn't not got a pen" (двойное отрицание).
+  // Убрали "not"; подсказка "(нет)" делает задачу однозначной, пул включает и утвердительные формы как дистракторы.
+  else if(r<.75){q=s[0]+' ___ got '+o+'. (нет)';ans=h==='have'?'haven\'t':'hasn\'t';pool=['haven\'t','hasn\'t','have','has']}
   else{q='___ '+s[0]+' got '+o+'?';ans=cap(h);pool=['Have','Has','Did']}
   return mkG('havegot',q,ans,pool,lv);
 }
@@ -286,16 +290,26 @@ function genDem(lv){
   const q='___ '+(num===1?'is my '+noun:'are my '+noun)+' '+(near?'(рядом)':'(далеко)')+'.';
   return mkG('dem',q,ans,['this','that','these','those'],lv);
 }
-const PRV=['like','play','go','read','watch','love','eat','drink','speak','run','swim','paint','sing','dance','work','help','visit','cook'];
-const PRO=['football','music','books','TV','breakfast','the garden','English','dinners'];
+// Правильные глагольные словосочетания (УМК «Английский в фокусе» 3–4 / Kid's Box):
+// глагол + дополнение. Случайные пары глагол×объект давали бессмыслицу
+// («paint music», «eat TV», «watch the garden») — берём только курированные фразы из учебников.
+const PRVCOL=[
+  ['play','football'],['play','games'],['watch','TV'],['listen','to music'],
+  ['read','books'],['read','a story'],['eat','breakfast'],['drink','juice'],
+  ['drink','milk'],['speak','English'],['like','chocolate'],['go','to school'],
+  ['visit','grandma'],['cook','dinner'],['sing','a song'],['ride','a bike'],
+  ['draw','a picture'],['paint','a picture'],['help','mum'],['open','the door'],
+  ['close','the window'],['do','homework'],['kick','a ball'],['catch','a ball'],
+  ['write','a letter'],['wash','my hands']
+];
 const PRS=[['I'],['you'],['we'],['they'],['he'],['she'],['it'],['Tom'],['my mum'],['the cat'],['my friends'],['the boys']];
 const PRTHIRD=['he','she','it','Tom','my mum','the cat'];
 function genPresent(lv){
-  const sub=pick(PRS)[0],v=pick(PRV),obj=pick(PRO);
-  const third=PRTHIRD.indexOf(sub)>=0;const form=thirdForm(v);const r=Math.random();let q,ans,pool;
-  if(r<.5){q=sub+' ___ '+obj+' every day.';ans=form;pool=[v,v+'es',v+'ing']}
-  else if(r<.75){q=sub+' ___ not '+obj+'.';ans=third?'doesn\'t':'don\'t';pool=['doesn\'t','don\'t','isn\'t','aren\'t']}
-  else{q='___ '+sub+' '+v+' '+obj+'?';ans=third?'Does':'Do';pool=['Do','Does','Are','Is']}
+  const sub=pick(PRS)[0],col=pick(PRVCOL),v=col[0],rest=col[1];
+  const third=PRTHIRD.indexOf(sub)>=0;const r=Math.random();let q,ans,pool;
+  if(r<.5){q=sub+' ___ '+rest+' every day.';ans=third?thirdForm(v):v;pool=[v,thirdForm(v),v+'ing']}
+  else if(r<.75){q=sub+' ___ '+v+' '+rest+'.';ans=third?'doesn\'t':'don\'t';pool=['doesn\'t','don\'t','isn\'t','aren\'t']}
+  else{q='___ '+sub+' '+v+' '+rest+'?';ans=third?'Does':'Do';pool=['Do','Does','Are','Is']}
   return mkG('present',q,ans,pool,lv);
 }
 function genQuestions(lv){
@@ -325,8 +339,8 @@ function genThere(lv){
   const sing=pick(['a book','a cat','a table','a garden','a dog']),plu=pick(['two books','two cats','three dogs','many flowers','two children']);
   const subj=num===1?sing:plu;const r=Math.random();let q,ans;
   if(r<.5){q='There ___ '+subj+' in the garden.';ans=num===1?'is':'are'}
-  else if(r<.75){q='There ___ not '+subj+' in the garden.';ans=num===1?'isn\'t':'aren\'t'}
-  else{q='___ '+subj+' in the garden?';ans=cap(num===1?'is':'are')}
+  else if(r<.75){q='There ___ '+subj+' in the garden. (нет)';ans=num===1?'isn\'t':'aren\'t'}
+  else{q='___ there '+subj+' in the garden?';ans=cap(num===1?'is':'are')}
   return mkG('there',q,ans,['is','are','isn\'t','aren\'t'],lv);
 }
 function ingForm(v){return /e$/.test(v)&&v.length>2&&!/ee$/.test(v)?v.slice(0,-1)+'ing':v+'ing'}
@@ -346,7 +360,8 @@ const PST=[['go','went'],['see','saw'],['have','had'],['eat','ate'],['take','too
 function genPast(lv){
   if(Math.random()<.3){
     const s=pick([['I'],['he'],['she'],['they'],['we'],['Tom'],['you']]);
-    const ans=(s[0]==='they'||s[0]==='we')?'were':'was';
+    // баг: "you" попадал в ветку "was" → "you was seven years old". "you" всегда со "were".
+    const ans=(s[0]==='they'||s[0]==='we'||s[0]==='you')?'were':'was';
     return mkG('past',s[0]+' ___ seven years old last year.',ans,['was','were','is','are'],lv);
   }
   const p=pick(PST);
@@ -379,15 +394,28 @@ function load(){
   mode=cards.length?'card':'grade';
 }
 let voice=null;
+// Выбор самого разборчивого английского голоса: нейронные/Google > en-GB > en-US > любой en.
+// Старые роботизированные голоса (Microsoft Hazel и т.п.) дети плохо понимают.
 function initVoice(){
   if(!('speechSynthesis' in window))return;
   const vs=speechSynthesis.getVoices();
-  voice=vs.find(v=>v.lang==='en-GB')||vs.find(v=>v.lang&&String(v.lang).indexOf('en')===0)||null;
+  if(!vs.length)return;
+  let best=null,bs=-1;
+  for(const v of vs){
+    const n=v.name||'',l=String(v.lang||'');let s=0;
+    if(/google uk english/i.test(n))s=100;
+    else if(/microsoft (aria|sonia|emma|amy|benjamin|ryan|natasha|ava)/i.test(n))s=95;
+    else if(/^en-gb/i.test(l))s=80;
+    else if(/^en-us/i.test(l))s=70;
+    else if(/^en/i.test(l))s=60;
+    if(s>bs){bs=s;best=v}
+  }
+  voice=best;
 }
 if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=initVoice;initVoice()}catch(e){}}
 function speak(text){
   if(!('speechSynthesis' in window))return;
-  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang='en-GB';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang='en-GB';u.rate=.85;u.pitch=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
 }
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=rnd(0,i);const t=b[i];b[i]=b[j];b[j]=t}return b}
 function wordsOf(t){return WORDS.filter(x=>x.t===t)}
