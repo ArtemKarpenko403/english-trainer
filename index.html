@@ -3,17 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
 <title>Английский язык 1–4 класс</title>
 <style>
 :root{--paper:#f4f7f2;--grid:#d8e4d8;--ink:#1b6b45;--ink2:#4f6b5c;--red:#c62828;--redbg:#fde8e6;--green:#1b7a48;--card:#fffefa;--line:#c4d4c8;--gold:#f59e0b}
 @media (prefers-color-scheme:dark){:root{--paper:#141b16;--grid:#1e2a20;--ink:#8fd6ae;--ink2:#93a89c;--red:#ff8a80;--redbg:#3a1f22;--green:#6fd29c;--card:#1a241d;--line:#2e3d33}}
 *{box-sizing:border-box}
-html,body{margin:0}
-body{font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);background-color:var(--paper);
-background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh}
-.wrap{max-width:980px;margin:0 auto;padding:20px 16px 48px}
-h1{margin:0;font-size:clamp(1.6rem,4vw,2.4rem);line-height:1.1;font-family:Georgia,"Times New Roman",serif;font-style:italic}
-.sub{margin:4px 0 0;color:var(--ink2);font-size:.95rem}
+html,body{margin:0;-webkit-text-size-adjust:100%}
+body{font-family:"Nunito",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background-color:var(--paper);
+background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh;font-size:16px;line-height:1.5;overflow-wrap:break-word}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 48px}
+h1{margin:0;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.15;font-family:"Comfortaa",system-ui,sans-serif;font-weight:700}
+.sub{margin:6px 0 0;color:var(--ink2);font-size:.95rem}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .tabs{display:flex;gap:6px;margin:16px 0 0;overflow-x:auto;align-items:flex-end}
 .tab{flex:none;border:2px solid var(--ink);border-bottom:0;border-radius:10px 10px 0 0;background:var(--card);color:var(--ink);font:inherit;font-size:.95rem;padding:9px 14px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.2}
@@ -29,36 +32,38 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .track{height:12px;border:2px solid var(--ink);border-radius:8px;background:var(--card);overflow:hidden}
 .fill{height:100%;width:0;background:var(--green);transition:width .4s}
 .badge{display:inline-block;border:2px solid var(--line);border-radius:20px;padding:3px 12px;font-size:.85rem;color:var(--ink2);background:var(--card)}
-.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:700;font-size:1.05rem;padding:11px 26px;border-radius:10px;cursor:pointer}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:700;font-size:1.05rem;padding:12px 28px;border-radius:12px;cursor:pointer;transition:filter .15s}
+.btn:hover{filter:brightness(1.08)}
 .btn.ghost{background:var(--card);color:var(--ink)}
+.btn.ghost:hover{background:var(--ink);color:var(--paper)}
 .btn:active{transform:translateY(1px)}
 .msg{min-height:1.4em;margin:0 0 12px;font-weight:700}
 .msg.bad{color:var(--red)}.msg.ok{color:var(--green)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
-.task{display:flex;flex-direction:column;gap:8px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;transition:opacity .35s,transform .35s}
+.task{display:flex;flex-direction:column;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px;transition:opacity .35s,transform .35s}
 .task.wrong{border-color:var(--red);background:var(--redbg)}
 .task.gone{opacity:0;transform:scale(.9)}
 .task.shake{animation:sh .35s}
 @keyframes sh{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.task .stem{font-size:1.2rem;font-weight:700;display:flex;align-items:center;gap:8px}
-.task .stem .em{font-size:1.6rem}
-.task .stem small{color:var(--ink2);font-size:.85rem;font-weight:400}
-.opts{display:flex;flex-wrap:wrap;gap:8px}
-.opt{flex:1;min-width:90px;border:2px solid var(--ink);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:9px 10px;cursor:pointer}
-.opt:hover{background:var(--ink);color:var(--paper)}
+.task .stem{font-size:1.3rem;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.task .stem .em{font-size:1.8rem}
+.task .stem small{color:var(--ink2);font-size:.8rem;font-weight:600;width:100%;order:4}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opt{flex:1;min-width:110px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-weight:700;padding:11px 12px;cursor:pointer;transition:background .15s,border-color .15s}
+.opt:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .opt.right{background:var(--green);color:#fff;border-color:var(--green)}
-.task input{width:100%;font:inherit;font-size:1.15rem;font-weight:700;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:4px 2px;text-align:center}
+.task input{width:100%;font:inherit;font-size:1.2rem;font-weight:700;color:var(--ink);background:transparent;border:0;border-bottom:3px solid var(--ink);padding:6px 2px;text-align:center}
 .task.wrong input{color:var(--red);border-color:var(--red)}
 .snd{border:2px solid var(--line);background:var(--card);border-radius:8px;padding:4px 10px;cursor:pointer;font-size:1rem}
-.pick h2{margin:0 0 4px;font-family:Georgia,serif;font-style:italic;font-size:1.5rem}
+.pick h2{margin:0 0 6px;font-family:"Comfortaa",system-ui,sans-serif;font-weight:700;font-size:1.5rem}
 .bigopts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin:16px 0}
-.bigopt{text-align:left;border:2px solid var(--ink);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;padding:14px;cursor:pointer}
+.bigopt{text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;padding:16px;cursor:pointer;transition:border-color .15s,background .15s}
 .bigopt b{display:block;font-size:1.15rem;margin-bottom:4px}
 .bigopt span{color:var(--ink2);font-size:.9rem}
-.bigopt:hover{background:var(--ink);color:var(--paper)}
+.bigopt:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .bigopt:hover span{color:var(--paper)}
 .win{text-align:center;padding:20px 8px}
-.win h2{font-family:Georgia,serif;font-style:italic;font-size:2rem;margin:0 0 6px}
+.win h2{font-family:"Comfortaa",system-ui,sans-serif;font-weight:700;font-size:2rem;margin:0 0 6px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:20px auto;max-width:560px}
 .stat{border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
 .stat b{display:block;font-size:1.8rem}
@@ -77,13 +82,29 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .speedtask .stem{font-size:1.8rem}
 .weak{margin:16px 0;padding-left:20px}
 .weak li{margin:5px 0}
+@media (max-width:640px){
+  .wrap{padding:16px 12px 40px}
+  .grid{grid-template-columns:1fr}
+  .bigopts{grid-template-columns:1fr}
+  .task{padding:14px}
+  .tab{padding:8px 12px;font-size:.9rem}
+  .matchgrid{gap:8px}
+  .mcard{padding:10px;font-size:.95rem}
+  .btn{width:100%}
+  .bar{gap:10px}
+  .prog{min-width:140px}
+}
+@media (max-width:380px){
+  .speedtask .stem{font-size:1.5rem}
+  .stars{letter-spacing:4px}
+}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>Английский язык 1–4 класс</h1>
-  <p class="sub">Выбери класс, тему и сложность. Лексика по УМК «Английский в фокусе» (Spotlight) + базовая грамматика. Каждая карточка — 12 заданий. Озвучка слов через голос браузера.</p>
+  <p class="sub">Выбери класс, тему и сложность — в каждой карточке 12 заданий.</p>
   <div class="tabs" id="tabs" role="tablist" aria-label="Карточки"></div>
   <div class="panel" id="view"></div>
 </div>
@@ -158,6 +179,27 @@ w('happy','счастливый','😊','feelings',4);w('sad','грустный'
 w('excited','взволнованный','🤩','feelings',4);w('surprised','удивлённый','😮','feelings',4);w('worried','обеспокоенный','😟','feelings',4);
 w('homework','домашняя работа','📝','school2',4);w('question','вопрос','❓','school2',4);w('answer','ответ','💡','school2',4);w('word','слово','🔤','school2',4);w('letter','буква','🔡','school2',4);
 w('alphabet','алфавит','🅰️','school2',4);w('story','история','📚','school2',4);w('song','песня','🎵','school2',4);w('game','игра','🎮','school2',4);w('page','страница','📄','school2',4);
+// === Kid's Box / Cambridge YLE (Starters–Movers–Flyers): новые темы ===
+// Действия (глаголы) — Kid's Box активно использует действия, песни и команды (TPR)
+w('run','бежать','🏃','actions',1);w('jump','прыгать','🤸','actions',1);w('dance','танцевать','💃','actions',1);w('sing','петь','🎤','actions',1);
+w('read','читать','📖','actions',1);w('write','писать','📝','actions',1);w('play','играть','🎮','actions',1);w('draw','рисовать','🖍️','actions',1);
+w('swim','плавать','🏊','actions',1);w('eat','есть','🍽️','actions',1);w('drink','пить','🥤','actions',1);w('sleep','спать','😴','actions',1);
+w('open','открывать','🔓','actions',1);w('close','закрывать','🔒','actions',1);w('sit','сидеть','🪑','actions',1);w('stand','стоять','🧍','actions',1);
+w('walk','шагать','🚶','actions',2);w('talk','говорить','🗣️','actions',2);w('listen','слушать','👂','actions',2);w('watch','смотреть','👀','actions',2);
+w('help','помогать','🤝','actions',2);w('cook','готовить','👨‍🍳','actions',2);w('kick','пинать','🦵','actions',2);w('catch','ловить','🤲','actions',2);
+w('throw','бросать','🤾','actions',2);w('point','показывать','👉','actions',2);w('touch','трогать','👆','actions',2);w('fly','летать','🪽','actions',2);
+// Описание (прилагательные) — YLE Movers: описываем людей и предметы
+w('big','большой','🐘','describe',2);w('small','маленький','🐜','describe',2);w('tall','высокий','🦒','describe',2);w('short','короткий','📏','describe',2);
+w('long','длинный','🐍','describe',2);w('old','старый','👴','describe',2);w('new','новый','🆕','describe',2);w('young','молодой','🍼','describe',2);
+w('fast','быстрый','🐆','describe',3);w('slow','медленный','🐌','describe',3);w('beautiful','красивый','🦋','describe',3);w('funny','смешной','😂','describe',3);
+w('strong','сильный','💪','describe',3);w('thin','худой','🪶','describe',3);w('clean','чистый','🧼','describe',3);w('dirty','грязный','🗑️','describe',3);
+w('easy','лёгкий','✅','describe',3);w('difficult','трудный','🧗','describe',3);w('hungry','голодный','😋','describe',2);w('nice','хороший','🌟','describe',2);
+// Город и места — YLE Places & directions
+w('park','парк','🌳','places',3);w('shop','магазин','🏪','places',3);w('street','улица','🛣️','places',3);w('school','школа','🏫','places',3);
+w('playground','площадка','🎠','places',3);w('town','город','🏙️','places',3);w('cinema','кино','🎬','places',4);w('hospital','больница','🏥','places',4);
+w('library','библиотека','📚','places',4);w('market','рынок','🛒','places',4);w('supermarket','супермаркет','🏬','places',4);w('restaurant','ресторан','🍽️','places',4);
+w('bank','банк','🏦','places',4);w('museum','музей','🏛️','places',4);w('airport','аэропорт','✈️','places',4);w('station','станция','🚉','places',4);
+w('farm','ферма','🚜','places',4);w('theatre','театр','🎭','places',4);w('bridge','мост','🌉','places',4);w('castle','замок','🏰','places',4);
 const TOPICS={
   hello:{name:'Приветствие',grades:[1],kind:'vocab'},
   colors:{name:'Цвета',grades:[1],kind:'vocab'},
@@ -184,6 +226,9 @@ const TOPICS={
   sport:{name:'Спорт',grades:[4],kind:'vocab'},
   feelings:{name:'Эмоции',grades:[4],kind:'vocab'},
   school2:{name:'Школа 2',grades:[4],kind:'vocab'},
+  actions:{name:'Действия (глаголы)',grades:[1,2],kind:'vocab'},
+  describe:{name:'Описание',grades:[2,3],kind:'vocab'},
+  places:{name:'Город и места',grades:[3,4],kind:'vocab'},
   be:{name:'Глагол to be (am/is/are)',grades:[2,3],kind:'grammar'},
   havegot:{name:'have / has got',grades:[2,3],kind:'grammar'},
   dem:{name:'this / that / these / those',grades:[2,3],kind:'grammar'},
@@ -193,7 +238,9 @@ const TOPICS={
   can:{name:'can / can\'t',grades:[3,4],kind:'grammar'},
   there:{name:'there is / are',grades:[3,4],kind:'grammar'},
   prescont:{name:'Present Continuous',grades:[4],kind:'grammar'},
-  past:{name:'Past Simple',grades:[4],kind:'grammar'}
+  past:{name:'Past Simple',grades:[4],kind:'grammar'},
+  comparative:{name:'Сравнительная степень (-er than)',grades:[4],kind:'grammar'},
+  superlative:{name:'Превосходная степень (the -est)',grades:[4],kind:'grammar'}
 };
 const LVDESC={
   easy:'3 варианта ответа, подсказка эмодзи и озвучка',
@@ -305,7 +352,24 @@ function genPast(lv){
   const p=pick(PST);
   return mkF('past','Yesterday I ___ (глагол: '+p[0]+').',p[1]);
 }
-const GEN={be:genBe,havegot:genHavegot,dem:genDem,present:genPresent,questions:genQuestions,plural:genPlural,can:genCan,there:genThere,prescont:genPrescont,past:genPast};
+const COMPW=[['big','bigger'],['small','smaller'],['tall','taller'],['short','shorter'],['long','longer'],['old','older'],['new','newer'],['fast','faster'],['slow','slower'],['hot','hotter'],['cold','colder'],['thin','thinner'],['fat','fatter'],['happy','happier'],['nice','nicer'],['easy','easier']];
+const CMPS=[['An elephant is','a mouse'],['A giraffe is','a mouse'],['A tortoise is','a hare'],['My bag is','your bag'],['This book is','that book'],['Winter is','summer'],['A car is','a bike'],['The house is','a tent']];
+function genComparative(lv){
+  const c=pick(COMPW),s=pick(CMPS);
+  const q=s[0]+' ___ than '+s[1]+'. ('+c[0]+')';
+  if(Math.random()<.5)return mkF('comparative',q,c[1]);
+  return mkG('comparative',q,c[1],[c[1],c[0],'more '+c[0],c[0]+'est'],lv);
+}
+// Превосходная степень (the -est) — пара к сравнительной, уровень Flyers (Kid's Box 4)
+const SUPW=[['big','biggest'],['small','smallest'],['tall','tallest'],['short','shortest'],['long','longest'],['old','oldest'],['new','newest'],['fast','fastest'],['slow','slowest'],['hot','hottest'],['cold','coldest'],['thin','thinnest'],['fat','fattest'],['happy','happiest'],['nice','nicest'],['easy','easiest']];
+const SUPSUBJ=['the elephant','the giraffe','my house','this car','the mouse','my bag','this book','the tortoise','my new bike','the blue balloon'];
+function genSuperlative(lv){
+  const c=pick(SUPW),s=pick(SUPSUBJ);
+  const q=s+' is the ___ one. ('+c[0]+')';
+  if(Math.random()<.5)return mkF('superlative',q,c[1]);
+  return mkG('superlative',q,c[1],[c[1],c[0]+'er','most '+c[0],c[0]],lv);
+}
+const GEN={be:genBe,havegot:genHavegot,dem:genDem,present:genPresent,questions:genQuestions,plural:genPlural,can:genCan,there:genThere,prescont:genPrescont,past:genPast,comparative:genComparative,superlative:genSuperlative};
 let cards=[],active=null,mode='grade',selGrade=null,selTopic=null,selLevel=null,next=1;
 const cur=()=>cards.find(c=>c.n===active);
 function save(){try{localStorage.setItem(KEY,JSON.stringify({cards:cards,next:next,active:active}))}catch(e){}}
@@ -333,12 +397,20 @@ function vocabOpts(word,field,n){
   return shuffle(out);
 }
 function pickLevel(level){if(level!=='mix')return level;const r=Math.random();return r<.4?'easy':r<.8?'mid':'hard'}
+// Эмодзи-цифры (1️⃣…🔟) буквально показывают число — ребёнок может выбрать ответ глазами,
+// не читая английское слово. Для таких слов прячем эмодзи и упор на чтение/написание.
+const isReveal=e=>/[0-9]/.test(e)||e==='\u{1F51F}';
 function makeVocabTask(word,level){
   const n=level==='easy'?3:4;const r=Math.random();let type;
-  if(level==='easy')type=r<.5?'choice':'listen';
+  const rev=isReveal(word.e);
+  if(rev){
+    // числа-цифры: только задания на английский текст (написать/услышать/прочитать), без подсказывающей картинки
+    type=['spell','listen','ruen'][rnd(0,2)];
+  }
+  else if(level==='easy')type=r<.5?'choice':'listen';
   else if(level==='hard')type=['ruen','listen','spell'][rnd(0,2)];
   else type=['choice','ruen','listen','spell'][rnd(0,3)];
-  const base={key:'w:'+word.en+':'+type,en:word.en,ru:word.ru,e:word.e};
+  const base={key:'w:'+word.en+':'+type,en:word.en,ru:word.ru,e:rev?'':word.e,rev:rev};
   if(type==='choice')return Object.assign({type:'choice',dir:'enru'},base,{ans:word.ru,opts:vocabOpts(word,'ru',n)});
   if(type==='ruen')return Object.assign({type:'choice',dir:'ruen'},base,{ans:word.en,opts:vocabOpts(word,'en',n)});
   if(type==='listen')return Object.assign({type:'listen'},base,{ans:word.ru,opts:vocabOpts(word,'ru',n)});
@@ -401,7 +473,7 @@ function draw(){
 }
 function gradeView(v){
   const d=document.createElement('div');d.className='pick';
-  d.innerHTML='<h2>Выбери класс</h2><p class="sub">Темы по УМК «Английский в фокусе» (Spotlight), 1–4 класс.</p><div class="bigopts"></div>';
+  d.innerHTML='<h2>Выбери класс</h2><div class="bigopts"></div>';
   const o=d.querySelector('.bigopts');
   [1,2,3,4].forEach(g=>{
     const topics=Object.keys(TOPICS).filter(t=>TOPICS[t].grades.includes(g)).map(t=>TOPICS[t].name).join(', ');
@@ -439,7 +511,7 @@ function topicView(v){
 function pickView(v){
   const d=document.createElement('div');d.className='pick';
   const pool=Object.values(stats.problems).some(p=>p.topic===selTopic);
-  d.innerHTML='<h2>'+TOPICS[selTopic].name+' · выбери сложность</h2><p class="sub">После начала сложность не меняется.'+(pool?' Тренажёр учтёт прошлые ошибки и чаще покажет задания, в которых ты ошибался.':'')+'</p><div class="bigopts"></div>';
+  d.innerHTML='<h2>'+TOPICS[selTopic].name+' · выбери сложность</h2>'+(pool?'<p class="sub">Учту прошлые ошибки — они чаще попадут в карточку.</p>':'')+'<div class="bigopts"></div>';
   const o=d.querySelector('.bigopts');
   LEVELS_BY_GRADE[selGrade].forEach(k=>{
     const b=document.createElement('button');b.className='bigopt';
@@ -472,12 +544,12 @@ function renderTask(t,c){
     if(t.type==='listen'){
       const snd=document.createElement('button');snd.className='snd';snd.textContent='🔊';snd.setAttribute('aria-label','прослушать слово');
       snd.onclick=()=>speak(t.en);stem.appendChild(snd);
-      const sp=document.createElement('small');sp.textContent='услышь и выбери перевод';stem.appendChild(sp);
+      const sp=document.createElement('small');sp.textContent='услышь и выбери';stem.appendChild(sp);
       if(!t._played){t._played=true;setTimeout(()=>speak(t.en),150)}
     }else{
-      const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em);
+      if(t.e&&!isReveal(t.e)){const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em)}
       const wd=document.createElement('span');wd.textContent=t.dir==='enru'?t.en:t.ru;stem.appendChild(wd);
-      const sp=document.createElement('small');sp.textContent=t.dir==='enru'?'выбери перевод':'выбери слово по-английски';stem.appendChild(sp);
+      const sp=document.createElement('small');sp.textContent=t.dir==='enru'?'выбери перевод':'выбери по-английски';stem.appendChild(sp);
       if(t.dir==='enru'){const snd=document.createElement('button');snd.className='snd';snd.textContent='🔊';snd.setAttribute('aria-label','прослушать');snd.onclick=()=>speak(t.en);stem.appendChild(snd)}
     }
     d.appendChild(stem);
@@ -485,7 +557,7 @@ function renderTask(t,c){
     t.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answerChoice(t,o,c,d);opts.appendChild(b)});
     d.appendChild(opts);
   }else if(t.type==='spell'){
-    const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em);
+    if(t.e&&!isReveal(t.e)){const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em)}
     const wd=document.createElement('span');wd.textContent=t.ru;stem.appendChild(wd);
     const snd=document.createElement('button');snd.className='snd';snd.textContent='🔊';snd.setAttribute('aria-label','прослушать');snd.onclick=()=>speak(t.en);stem.appendChild(snd);
     const sp=document.createElement('small');sp.textContent='напиши по-английски';stem.appendChild(sp);
@@ -497,7 +569,7 @@ function renderTask(t,c){
     d.appendChild(i);
   }else if(t.type==='gmc'){
     const wd=document.createElement('span');wd.textContent=t.q;stem.appendChild(wd);
-    const sp=document.createElement('small');sp.textContent='выбери правильную форму';stem.appendChild(sp);
+    const sp=document.createElement('small');sp.textContent='выбери форму';stem.appendChild(sp);
     d.appendChild(stem);
     const opts=document.createElement('div');opts.className='opts';
     t.opts.forEach(o=>{const b=document.createElement('button');b.className='opt';b.textContent=o;b.onclick=()=>answerChoice(t,o,c,d);opts.appendChild(b)});
@@ -558,7 +630,7 @@ function winView(v,c){
   const first=N-c.mIds.length;const st=c.earned||3;
   const d=document.createElement('div');d.className='win';
   d.innerHTML='<div class="stars" aria-hidden="true">'+'★'.repeat(st)+'☆'.repeat(3-st)+'</div><h2>Карточка '+c.n+' решена!</h2>'
-    +'<p class="sub">'+(c.mistakes===0?'Ни одной ошибки. Отличная работа!':'Все задания выполнены, дошёл до конца.')+'</p>'
+    +'<p class="sub">'+(c.mistakes===0?'Ни одной ошибки — отлично!':'Все задания пройдены.')+'</p>'
     +'<p class="sub">Звёзд: +'+st+(st===1?' звезда':' звезды')+' · Серия дней: '+stats.streak.count+'</p>'
     +'<div class="stats">'
     +'<div class="stat"><b>'+first+'</b><span>с первого раза</span></div>'
@@ -595,7 +667,7 @@ function statsView(v){
     const ul=document.createElement('ul');ul.className='weak';
     weak.forEach(p=>{const li=document.createElement('li');li.textContent=describeProblem(p)+' — '+p.misses+' '+plural(p.misses,'ошибка','ошибки','ошибок');ul.appendChild(li)});
     d.appendChild(ul);
-    d.insertAdjacentHTML('beforeend','<p class="sub">Новые карточки чаще включают эти задания — они автоматически попадают в тренажёр.</p>');
+    d.insertAdjacentHTML('beforeend','<p class="sub">Эти задания часто возвращаются в новые карточки.</p>');
   }else{d.insertAdjacentHTML('beforeend','<p class="sub">Ошибок пока нет — отличная работа!</p>')}
   const x=document.createElement('button');x.className='btn ghost';x.textContent='Назад';x.onclick=()=>{mode=cards.length?'card':'grade';draw()};d.appendChild(x);
   v.appendChild(d);
@@ -618,7 +690,7 @@ function startMatch(topic){
 function matchView(v){
   const d=document.createElement('div');
   d.innerHTML='<div class="bar"><span class="badge">🧩 '+TOPICS[match.topic].name+' — соедини пары</span><span class="badge" id="matchScore">Найдено: '+match.done+' из '+match.pairs.length+'</span></div>'
-    +'<p class="sub">Кликни слово на английском, потом его перевод. Ошибки попадают в «слабые места».</p>'
+    +'<p class="sub">Кликни английское слово, затем его перевод.</p>'
     +'<div class="matchgrid"><div class="mcol" id="mEn"></div><div class="mcol" id="mRu"></div></div>';
   v.appendChild(d);renderMatch();
 }
@@ -627,7 +699,7 @@ function renderMatch(){
   en.innerHTML='';ru.innerHTML='';
   match.pairs.forEach((p,idx)=>{
     const be=document.createElement('button');be.className='mcard'+(p.matched?' done':'')+(match.selEn===idx?' sel':'');
-    be.innerHTML='<span class="em">'+p.e+'</span>'+p.en;
+    be.innerHTML=(p.e&&!isReveal(p.e)?'<span class="em">'+p.e+'</span>':'')+p.en;
     be.onclick=()=>{if(p.matched)return;match.selEn=idx;renderMatch()};
     en.appendChild(be);
     const br=document.createElement('button');br.className='mcard'+(p.matched?' done':'')+(match.selRu===idx?' sel':'');
@@ -690,7 +762,7 @@ function renderSpeedTask(){
   const box=$('speedTask');if(!box)return;box.innerHTML='';
   const t=speed.task;
   const stem=document.createElement('div');stem.className='stem';
-  const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em);
+  if(t.e&&!isReveal(t.e)){const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em)}
   const wd=document.createElement('span');wd.textContent=t.en;stem.appendChild(wd);
   const snd=document.createElement('button');snd.className='snd';snd.textContent='🔊';snd.setAttribute('aria-label','прослушать');snd.onclick=()=>speak(t.en);stem.appendChild(snd);
   box.appendChild(stem);
@@ -716,7 +788,7 @@ function endSpeed(){
 function speedView(v){
   const d=document.createElement('div');
   d.innerHTML='<div class="bar"><div class="prog"><div class="t" id="speedTime">'+speed.left+' с</div><div class="track"><div class="fill" id="speedFill" style="width:'+(speed.left/60*100)+'%"></div></div></div><span class="badge" id="speedScore">Решено: '+speed.score+'</span></div>'
-    +'<p class="sub">Выбирай перевод как можно больше слов за 60 секунд. Ошибочный ответ тоже попадает в «слабые места».</p>'
+    +'<p class="sub">Переводи как можно больше слов за 60 секунд.</p>'
     +'<div class="speedtask" id="speedTask"></div>';
   v.appendChild(d);renderSpeedTask();
 }
