@@ -30,6 +30,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tab-x:hover{opacity:1;background:rgba(0,0,0,.12)}
 .tabwrap.sel .tab-x{color:var(--paper)}
 .tabwrap.sel .tab-x:hover{background:rgba(255,255,255,.22)}
+.vhead{display:flex;justify-content:flex-end;margin-bottom:10px}
+.backarrow{border:2px solid var(--ink);background:var(--card);color:var(--ink);border-radius:10px;width:42px;height:42px;font-size:1.3rem;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1}
+.backarrow:hover{background:var(--ink);color:var(--paper)}
 .panel{border:2px solid var(--ink);border-radius:0 12px 12px 12px;background:rgba(255,254,250,.55);padding:16px}
 @media (prefers-color-scheme:dark){.panel{background:rgba(26,36,29,.6)}}
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
@@ -536,6 +539,20 @@ function closeCard(c){
     save();draw();
   });
 }
+// Тесты («пары»/«на скорость») живут как закрывающиеся вкладки рядом с карточками.
+// При закрытии возвращаемся к экрану тем, откуда тест запущен. Незавершённый тест
+// закрываем через подтверждение (прогресс теряется); завершённый — сразу (звёзды/рекорд уже сохранены).
+function backMode(){return selTopic?'topic':'grade'}
+function closeMatch(){
+  const done=()=>{match=null;mode=backMode();draw()};
+  if(match.over){done();return}
+  askConfirm('Закрыть тест «пары»? Прогресс будет потерян.','Закрыть',done);
+}
+function closeSpeed(){
+  const done=()=>{if(speed.timer)clearInterval(speed.timer);speed=null;mode=backMode();draw()};
+  if(speed.over){done();return}
+  askConfirm('Закрыть тест «на скорость»? Нерешённые слова будут потеряны.','Закрыть',done);
+}
 function drawTabs(){
   const box=$('tabs');box.innerHTML='';
   cards.forEach(c=>{
@@ -550,12 +567,36 @@ function drawTabs(){
     x.onclick=()=>closeCard(c);
     w.appendChild(b);w.appendChild(x);box.appendChild(w);
   });
+  if(match){
+    const sel=mode==='match'||mode==='matchdone';
+    const w=document.createElement('div');w.className='tabwrap'+(sel?' sel':'');
+    const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',String(sel));
+    b.innerHTML='🧩 '+TOPICS[match.topic].name+' — пары<small>'+(match.over?'готово ✓':'Найдено: '+match.done+' из '+match.pairs.length)+'</small>';
+    b.onclick=()=>{mode=match.over?'matchdone':'match';draw()};
+    const x=document.createElement('button');x.className='tab-x';x.textContent='✕';
+    x.setAttribute('aria-label','Закрыть тест «пары»');x.title='Закрыть тест';
+    x.onclick=()=>closeMatch();
+    w.appendChild(b);w.appendChild(x);box.appendChild(w);
+  }
+  if(speed){
+    const sel=mode==='speed'||mode==='speeddone';
+    const w=document.createElement('div');w.className='tabwrap'+(sel?' sel':'');
+    const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');
+    b.setAttribute('aria-selected',String(sel));
+    b.innerHTML='⚡ '+TOPICS[speed.topic].name+' — скорость<small>'+(speed.over?'рекорд: '+speed.over.best:'решено: '+speed.score)+'</small>';
+    b.onclick=()=>{mode=speed.over?'speeddone':'speed';draw()};
+    const x=document.createElement('button');x.className='tab-x';x.textContent='✕';
+    x.setAttribute('aria-label','Закрыть тест «на скорость»');x.title='Закрыть тест';
+    x.onclick=()=>closeSpeed();
+    w.appendChild(b);w.appendChild(x);box.appendChild(w);
+  }
   const s=document.createElement('button');s.className='tab';s.setAttribute('role','tab');
   s.setAttribute('aria-selected',String(mode==='stats'));
   s.innerHTML='Достижения<small>★ '+stats.stars+' · серия '+stats.streak.count+'</small>';
   s.onclick=()=>{mode='stats';draw()};
   box.appendChild(s);
-  const a=document.createElement('button');a.className='tab add';a.setAttribute('aria-selected',String(mode!=='card'));
+  const a=document.createElement('button');a.className='tab add';a.setAttribute('aria-selected',String(mode==='grade'));
   a.textContent='+ Новая карточка';
   a.onclick=()=>{mode='grade';draw()};
   box.appendChild(a);
@@ -589,7 +630,8 @@ function gradeView(v){
 }
 function topicView(v){
   const d=document.createElement('div');d.className='pick';
-  d.innerHTML='<h2>'+selGrade+' класс: выбери тему</h2><div class="bigopts"></div>';
+  d.innerHTML='<div class="vhead"><button class="backarrow" aria-label="Назад: выбор класса" title="Назад: выбор класса">←</button></div><h2>'+selGrade+' класс: выбери тему</h2><div class="bigopts"></div>';
+  const ar=d.querySelector('.backarrow');ar.onclick=()=>{mode='grade';draw()};
   const o=d.querySelector('.bigopts');
   Object.keys(TOPICS).forEach(k=>{
     const t=TOPICS[k];if(!t.grades.includes(selGrade))return;
@@ -607,13 +649,13 @@ function topicView(v){
     s.onclick=()=>startSpeed(k);row.appendChild(s);
   });
   d.appendChild(row);
-  const x=document.createElement('button');x.className='btn ghost';x.textContent='Назад: выбор класса';x.onclick=()=>{mode='grade';draw()};d.appendChild(x);
   v.appendChild(d);
 }
 function pickView(v){
   const d=document.createElement('div');d.className='pick';
   const pool=Object.values(stats.problems).some(p=>p.topic===selTopic);
-  d.innerHTML='<h2>'+TOPICS[selTopic].name+' · выбери сложность</h2>'+(pool?'<p class="sub">Учту прошлые ошибки — они чаще попадут в карточку.</p>':'')+'<div class="bigopts"></div>';
+  d.innerHTML='<div class="vhead"><button class="backarrow" aria-label="Назад: выбор темы" title="Назад: выбор темы">←</button></div><h2>'+TOPICS[selTopic].name+' · выбери сложность</h2>'+(pool?'<p class="sub">Учту прошлые ошибки — они чаще попадут в карточку.</p>':'')+'<div class="bigopts"></div>';
+  const ar=d.querySelector('.backarrow');ar.onclick=()=>{mode='topic';draw()};
   const o=d.querySelector('.bigopts');
   LEVELS_BY_GRADE[selGrade].forEach(k=>{
     const b=document.createElement('button');b.className='bigopt';
@@ -621,7 +663,6 @@ function pickView(v){
     b.onclick=()=>{selLevel=k;createCard()};
     o.appendChild(b);
   });
-  const x=document.createElement('button');x.className='btn ghost';x.textContent='Назад: выбор темы';x.onclick=()=>{mode='topic';draw()};d.appendChild(x);
   v.appendChild(d);
 }
 function cardView(v,c){
@@ -786,7 +827,7 @@ let match=null;
 function startMatch(topic){
   const ws=shuffle(wordsOf(topic)).slice(0,10);
   match={topic:topic,pairs:ws.map(p=>Object.assign({},p,{matched:false})),selEn:null,selRu:null,mistakes:0,done:0,over:null};
-  mode='match';draw();
+  selTopic=topic;mode='match';draw();
 }
 function matchView(v){
   const d=document.createElement('div');
@@ -840,15 +881,16 @@ function matchDoneView(v){
     +'<p class="sub">Ошибок: '+o.mistakes+' · Звёзд: +'+o.stars+'</p><div class="row"></div>';
   const r=d.querySelector('.row');
   const n=document.createElement('button');n.className='btn';n.textContent='Ещё раз';n.onclick=()=>startMatch(match.topic);
-  const x=document.createElement('button');x.className='btn ghost';x.textContent='К темам';x.onclick=()=>{mode='topic';draw()};
+  const x=document.createElement('button');x.className='btn ghost';x.textContent='К темам';x.onclick=()=>{match=null;mode='topic';draw()};
   r.append(n,x);v.appendChild(d);
 }
 let speed=null;
 function startSpeed(topic){
   if(speed&&speed.timer)clearInterval(speed.timer);
   speed={topic:topic,score:0,wrong:0,left:60,timer:null,task:null,over:null};
-  newSpeedTask();mode='speed';draw();
+  newSpeedTask();selTopic=topic;mode='speed';draw();
   speed.timer=setInterval(()=>{
+    if(mode!=='speed'||document.hidden)return; // пауза: таймер тикает только пока вкладка теста открыта
     speed.left--;
     const el=$('speedTime');if(el)el.textContent=speed.left+' с';
     const f=$('speedFill');if(f)f.style.width=(speed.left/60*100)+'%';
@@ -901,7 +943,7 @@ function speedDoneView(v){
     +'<div class="row"></div>';
   const r=d.querySelector('.row');
   const n=document.createElement('button');n.className='btn';n.textContent='Ещё раз';n.onclick=()=>startSpeed(speed.topic);
-  const x=document.createElement('button');x.className='btn ghost';x.textContent='К темам';x.onclick=()=>{mode='topic';draw()};
+  const x=document.createElement('button');x.className='btn ghost';x.textContent='К темам';x.onclick=()=>{if(speed.timer)clearInterval(speed.timer);speed=null;mode='topic';draw()};
   r.append(n,x);v.appendChild(d);
 }
 let stats=loadStats();
