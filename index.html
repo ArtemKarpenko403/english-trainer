@@ -24,6 +24,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .tab[aria-selected=true]{background:var(--ink);color:var(--paper);font-weight:700}
 .tab[aria-selected=true] small{color:var(--paper);opacity:.85}
 .tab.add{border-style:dashed;justify-content:center;font-weight:700}
+.tabwrap{position:relative;flex:none}
+.tabwrap .tab{padding-right:30px}
+.tab-x{position:absolute;top:7px;right:7px;width:20px;height:20px;border:0;background:transparent;color:var(--ink2);opacity:.65;font-size:.9rem;cursor:pointer;border-radius:6px;display:flex;align-items:center;justify-content:center;line-height:1;padding:0}
+.tab-x:hover{opacity:1;background:rgba(0,0,0,.12)}
+.tabwrap.sel .tab-x{color:var(--paper)}
+.tabwrap.sel .tab-x:hover{background:rgba(255,255,255,.22)}
 .panel{border:2px solid var(--ink);border-radius:0 12px 12px 12px;background:rgba(255,254,250,.55);padding:16px}
 @media (prefers-color-scheme:dark){.panel{background:rgba(26,36,29,.6)}}
 .bar{display:flex;align-items:center;gap:14px;margin-bottom:12px;flex-wrap:wrap}
@@ -37,6 +43,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .btn.ghost{background:var(--card);color:var(--ink)}
 .btn.ghost:hover{background:var(--ink);color:var(--paper)}
 .btn:active{transform:translateY(1px)}
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(15,25,20,.38)}
+.modal[hidden]{display:none}
+.modal-box{background:var(--card);border:2px solid var(--ink);border-radius:14px;padding:20px;max-width:400px;width:100%;box-shadow:0 12px 32px rgba(0,0,0,.28)}
+.modal-q{margin:0 0 16px;font-size:1.05rem;font-weight:700;color:var(--ink);line-height:1.4}
+.modal-row{display:flex;gap:10px}
+.modal-row .btn{flex:1}
 .msg{min-height:1.4em;margin:0 0 12px;font-weight:700}
 .msg.bad{color:var(--red)}.msg.ok{color:var(--green)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
@@ -87,10 +99,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .grid{grid-template-columns:1fr}
   .bigopts{grid-template-columns:1fr}
   .task{padding:14px}
-  .tab{padding:8px 12px;font-size:.9rem}
+  .tab{padding:8px 12px;padding-right:28px;font-size:.9rem}
   .matchgrid{gap:8px}
   .mcard{padding:10px;font-size:.95rem}
   .btn{width:100%}
+  .modal-row{flex-direction:column}
   .bar{gap:10px}
   .prog{min-width:140px}
 }
@@ -107,6 +120,15 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <p class="sub">Выбери класс, тему и сложность — в каждой карточке 12 заданий.</p>
   <div class="tabs" id="tabs" role="tablist" aria-label="Карточки"></div>
   <div class="panel" id="view"></div>
+</div>
+<div class="modal" id="modal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <p class="modal-q" id="modal-q"></p>
+    <div class="modal-row">
+      <button class="btn" id="modal-yes"></button>
+      <button class="btn ghost" id="modal-no">Отмена</button>
+    </div>
+  </div>
 </div>
 <script>
 (function(){
@@ -252,11 +274,14 @@ const LEVELS_BY_GRADE={1:['easy','mid','mix'],2:['easy','mid','hard','mix'],3:['
 function cap(x){return x[0].toUpperCase()+x.slice(1)}
 function thirdForm(v){return /(o|ch|sh|s|x)$/.test(v)?v+'es':v+'s'}
 function dedup(opts,ans,lv){
-  const seen=new Set([ans]);const out=[ans];
-  for(const o of opts){if(!seen.has(o)){seen.add(o);out.push(o)}}
-  for(let i=out.length-1;i>0;i--){const j=rnd(0,i);const t=out[i];out[i]=out[j];out[j]=t}
+  const seen=new Set([ans]);const dis=[];
+  for(const o of opts){if(!seen.has(o)){seen.add(o);dis.push(o)}}
+  for(let i=dis.length-1;i>0;i--){const j=rnd(0,i);const t=dis[i];dis[i]=dis[j];dis[j]=t}
   const n=lv==='easy'?3:4;
-  return out.slice(0,Math.min(n,out.length));
+  // Верный ответ всегда попадает в итоговый срез (иначе задание нерешаемо).
+  const res=[ans].concat(dis.slice(0,n-1));
+  for(let i=res.length-1;i>0;i--){const j=rnd(0,i);const t=res[i];res[i]=res[j];res[j]=t}
+  return res;
 }
 function mkG(topic,q,ans,opts,lv){return{type:'gmc',key:topic+':'+q+':'+ans,q:q,ans:ans,opts:dedup(opts,ans,lv)}}
 function mkF(topic,q,ans){return{type:'gfill',key:topic+':'+q+':'+ans,q:q,ans:ans}}
@@ -337,11 +362,11 @@ function genCan(lv){
 function genThere(lv){
   const num=Math.random()<.5?1:2;
   const sing=pick(['a book','a cat','a table','a garden','a dog']),plu=pick(['two books','two cats','three dogs','many flowers','two children']);
-  const subj=num===1?sing:plu;const r=Math.random();let q,ans;
-  if(r<.5){q='There ___ '+subj+' in the garden.';ans=num===1?'is':'are'}
-  else if(r<.75){q='There ___ '+subj+' in the garden. (нет)';ans=num===1?'isn\'t':'aren\'t'}
-  else{q='___ there '+subj+' in the garden?';ans=cap(num===1?'is':'are')}
-  return mkG('there',q,ans,['is','are','isn\'t','aren\'t'],lv);
+  const subj=num===1?sing:plu;const r=Math.random();let q,ans,pool;
+  if(r<.5){q='There ___ '+subj+' in the garden.';ans=num===1?'is':'are';pool=['is','are','isn\'t','aren\'t']}
+  else if(r<.75){q='There ___ '+subj+' in the garden. (нет)';ans=num===1?'isn\'t':'aren\'t';pool=['is','are','isn\'t','aren\'t']}
+  else{q='___ there '+subj+' in the garden?';ans=cap(num===1?'is':'are');pool=[cap('is'),cap('are'),"isn't","aren't"]}
+  return mkG('there',q,ans,pool,lv);
 }
 function ingForm(v){return /e$/.test(v)&&v.length>2&&!/ee$/.test(v)?v.slice(0,-1)+'ing':v+'ing'}
 const PCV=['read','play','eat','drink','write','speak','sing','dance','sleep','work','watch','listen','paint','cook'];
@@ -396,10 +421,7 @@ function load(){
 let voice=null;
 // Выбор самого разборчивого английского голоса: нейронные/Google > en-GB > en-US > любой en.
 // Старые роботизированные голоса (Microsoft Hazel и т.п.) дети плохо понимают.
-function initVoice(){
-  if(!('speechSynthesis' in window))return;
-  const vs=speechSynthesis.getVoices();
-  if(!vs.length)return;
+function bestVoice(vs){
   let best=null,bs=-1;
   for(const v of vs){
     const n=v.name||'',l=String(v.lang||'');let s=0;
@@ -410,12 +432,39 @@ function initVoice(){
     else if(/^en/i.test(l))s=60;
     if(s>bs){bs=s;best=v}
   }
-  voice=best;
+  return best;
 }
-if('speechSynthesis' in window){try{speechSynthesis.onvoiceschanged=initVoice;initVoice()}catch(e){}}
+function initVoice(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices();
+  if(!vs.length)return;
+  voice=bestVoice(vs);
+}
+if('speechSynthesis' in window){
+  try{
+    speechSynthesis.onvoiceschanged=initVoice;initVoice();
+    // iOS: при сворачивании вкладки/приложения речь приостанавливается — возобновить при возврате.
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&speechSynthesis.paused)speechSynthesis.resume()});
+  }catch(e){}
+}
 function speak(text){
   if(!('speechSynthesis' in window))return;
-  try{const u=new SpeechSynthesisUtterance(text);if(voice)u.voice=voice;u.lang='en-GB';u.rate=.85;u.pitch=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}
+  try{
+    const vs=speechSynthesis.getVoices();
+    if(!vs.length)initVoice(); // голоса ещё не загружены — попробовать перечитать
+    let v=voice;
+    if(vs.length){
+      // iOS: кэшированный объект голоса может стать недействительным → тишина.
+      // Сверяем с текущим списком (по ссылке или name+lang); если не найден или не выбран — берём лучший.
+      if(!v)v=bestVoice(vs);
+      else if(!vs.some(x=>x===v||(x.name===v.name&&x.lang===v.lang)))v=bestVoice(vs);
+    }
+    const u=new SpeechSynthesisUtterance(text);
+    u.rate=.85;u.pitch=1;
+    if(v){u.voice=v;u.lang=v.lang||'en-GB';}else{u.lang='en-GB';}
+    if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  }catch(e){}
 }
 function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=rnd(0,i);const t=b[i];b[i]=b[j];b[j]=t}return b}
 function wordsOf(t){return WORDS.filter(x=>x.t===t)}
@@ -467,14 +516,39 @@ function createCard(){
   const c={n:next++,grade:selGrade,topic:selTopic,level:selLevel,tasks:buildTasks(selLevel,selTopic),checks:0,mistakes:0,mIds:[],sec:0,done:false,msg:null};
   cards.push(c);active=c.n;mode='card';save();draw();
 }
+// Своё модальное окно подтверждения (вместо системного confirm(): он затемняет весь экран
+// и показывает чужую надпись). Рабочее пространство остаётся видно, слегка затемнено.
+function askConfirm(question,yesLabel,onYes){
+  const ov=$('modal');
+  $('modal-q').textContent=question;
+  const yes=$('modal-yes');yes.textContent=yesLabel;
+  const no=$('modal-no');
+  ov.hidden=false;
+  yes.onclick=()=>{ov.hidden=true;onYes();};
+  no.onclick=()=>{ov.hidden=true;};
+  no.focus();
+}
+function closeCard(c){
+  askConfirm('Закрыть карточку '+c.n+'? Результат будет удалён.','Закрыть',()=>{
+    cards=cards.filter(k=>k!==c);
+    if(!cards.length){mode='grade';active=null;}
+    else if(mode==='card'&&!cards.some(k=>k.n===active)){active=cards[0].n;}
+    save();draw();
+  });
+}
 function drawTabs(){
   const box=$('tabs');box.innerHTML='';
   cards.forEach(c=>{
+    const sel=mode==='card'&&c.n===active;
+    const w=document.createElement('div');w.className='tabwrap'+(sel?' sel':'');
     const b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');
-    b.setAttribute('aria-selected',String(mode==='card'&&c.n===active));
+    b.setAttribute('aria-selected',String(sel));
     b.innerHTML='Карточка '+c.n+'<small>'+TOPICS[c.topic].name+' · '+(c.done?'готово ✓':(N-c.tasks.length)+' из '+N)+'</small>';
     b.onclick=()=>{active=c.n;mode='card';save();draw()};
-    box.appendChild(b);
+    const x=document.createElement('button');x.className='tab-x';x.textContent='✕';
+    x.setAttribute('aria-label','Закрыть карточку '+c.n);x.title='Закрыть карточку';
+    x.onclick=()=>closeCard(c);
+    w.appendChild(b);w.appendChild(x);box.appendChild(w);
   });
   const s=document.createElement('button');s.className='tab';s.setAttribute('role','tab');
   s.setAttribute('aria-selected',String(mode==='stats'));
@@ -573,7 +647,6 @@ function renderTask(t,c){
       const snd=document.createElement('button');snd.className='snd';snd.textContent='🔊';snd.setAttribute('aria-label','прослушать слово');
       snd.onclick=()=>speak(t.en);stem.appendChild(snd);
       const sp=document.createElement('small');sp.textContent='услышь и выбери';stem.appendChild(sp);
-      if(!t._played){t._played=true;setTimeout(()=>speak(t.en),150)}
     }else{
       if(t.e&&!isReveal(t.e)){const em=document.createElement('span');em.className='em';em.textContent=t.e;stem.appendChild(em)}
       const wd=document.createElement('span');wd.textContent=t.dir==='enru'?t.en:t.ru;stem.appendChild(wd);
@@ -669,7 +742,7 @@ function winView(v,c){
   const r=d.querySelector('.row');
   const n=document.createElement('button');n.className='btn';n.textContent='Новая карточка';n.onclick=()=>{mode='grade';draw()};
   const x=document.createElement('button');x.className='btn ghost';x.textContent='Закрыть карточку';
-  x.onclick=()=>{if(!confirm('Закрыть карточку '+c.n+'? Результат будет удалён.'))return;cards=cards.filter(k=>k!==c);active=cards.length?cards[0].n:null;if(!cards.length)mode='grade';save();draw()};
+  x.onclick=()=>closeCard(c);
   r.append(n,x);v.appendChild(d);
 }
 function statsView(v){
